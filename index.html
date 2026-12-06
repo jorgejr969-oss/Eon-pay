@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="EON PAY - demostración móvil de administración de suscripciones">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>EON PAY</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--line:#2b3a52;--muted:#9aabc3;--accent:#67d6c0;--white:#f5f7fb}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111d31,var(--bg) 55%);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    header{padding:25px 20px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+    .logo{width:46px;height:46px;border-radius:14px;background:#183a45;display:grid;place-items:center;color:var(--accent);font-weight:900;font-size:22px}
+    h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:13px}
+    main{padding:18px;max-width:720px;margin:auto}.notice{background:#3b2d18;border:1px solid #755b2a;color:#ffe3a3;border-radius:14px;padding:13px;font-size:13px;line-height:1.45;margin-bottom:16px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
+    .eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .amount{font-size:32px;font-weight:750;margin:6px 0}.muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#101a2a;border:1px solid var(--line);padding:13px;border-radius:13px}.stat strong{display:block;font-size:19px;margin-top:5px}
+    label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0e1726;color:var(--white);font:inherit}
+    button{border:0;border-radius:12px;padding:13px 16px;background:var(--accent);color:#07131b;font-weight:750;font-size:15px;width:100%;margin-top:14px}
+    .secondary{background:#26364d;color:var(--white)}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .pill{font-size:12px;color:var(--accent);background:#173b3a;padding:5px 9px;border-radius:20px}
+    ul{padding-left:19px;color:var(--muted);line-height:1.7}.foot{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+    @media(min-width:600px){main{padding:26px}.grid{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<header><div class="logo">E</div><div><h1>EON PAY</h1><p>Centro de suscripciones · versión móvil de prueba</p></div></header>
+<main>
+  <div class="notice"><b>Modo demostración.</b> Esta versión no cobra dinero, no conecta tarjetas ni activa suscripciones reales. No introduzcas números de tarjeta, contraseñas ni datos bancarios.</div>
+  <section class="card">
+    <div class="eyebrow">Panel de prueba</div>
+    <div class="amount">EON PAY Mobile</div>
+    <div class="muted">Interfaz móvil para probar la administración básica.</div>
+    <div class="grid" style="margin-top:17px">
+      <div class="stat"><span class="muted">Planes</span><strong id="planCount">3</strong></div>
+      <div class="stat"><span class="muted">Suscripciones demo</span><strong id="subCount">0</strong></div>
+      <div class="stat"><span class="muted">Pagos demo</span><strong id="payCount">0</strong></div>
+      <div class="stat"><span class="muted">Estado</span><strong style="color:var(--accent)">Local</strong></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="row"><b>Crear suscripción de prueba</b><span class="pill">Sin cobro</span></div>
+    <label for="customer">Nombre de prueba</label><input id="customer" maxlength="50" placeholder="Ej. Cliente de prueba">
+    <label for="plan">Plan</label><select id="plan"><option>Personal - $9.99/mes (demo)</option><option>Profesional - $19.99/mes (demo)</option><option>Empresa - $39.99/mes (demo)</option></select>
+    <button id="add">Crear registro de prueba</button>
+    <button class="secondary" id="clear">Borrar registros de prueba</button>
+    <p id="message" class="muted" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <b>Registros locales</b>
+    <ul id="records"><li class="muted">Todavía no hay registros.</li></ul>
+  </section>
+  <section class="card">
+    <b>Próximas integraciones (no activas)</b>
+    <ul><li>Proveedor de tarjetas y Google Pay</li><li>Cash App Pay, si el proveedor y la cuenta lo permiten</li><li>Transferencias y tarjetas regalo EON</li><li>Historial, recibos y cancelación de suscripciones</li></ul>
+  </section>
+  <div class="foot">EON PAY · Prototipo v0.1 · No procesa pagos reales</div>
+</main>
+<script>
+const key='eonpay_demo_records_v1';
+const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};
+const render=()=>{const a=read();document.getElementById('subCount').textContent=a.length;document.getElementById('payCount').textContent='0';const ul=document.getElementById('records');ul.replaceChildren();if(!a.length){const li=document.createElement('li');li.textContent='Todavía no hay registros.';ul.append(li);return;}a.slice().reverse().forEach(x=>{const li=document.createElement('li');li.textContent=x.name+' — '+x.plan+' — '+x.date;ul.append(li);});};
+document.getElementById('add').addEventListener('click',()=>{const name=document.getElementById('customer').value.trim();if(!name){document.getElementById('message').textContent='Escribe un nombre de prueba.';return;}const a=read();a.push({name,plan:document.getElementById('plan').value,date:new Date().toLocaleString('es-US')});localStorage.setItem(key,JSON.stringify(a));document.getElementById('customer').value='';document.getElementById('message').textContent='Registro de demostración creado; no se realizó ningún cobro.';render();});
+document.getElementById('clear').addEventListener('click',()=>{localStorage.removeItem(key);document.getElementById('message').textContent='Registros de prueba borrados.';render();});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
